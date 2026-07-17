@@ -33,6 +33,15 @@
     </p>
   </div>
 
+  <div class="mt-6 flex flex-row gap-4">
+    <button
+    (click)="cancel()"
+    class="mt-8 flex w-full items-center justify-center rounded-xl bg-amber-500 py-3 text-sm  text-white shadow-lg transition-all duration-200 hover:bg-amber-400 hover:shadow-xl disabled:cursor-not-allowed disabled:bg-gray-300 disabled:shadow-none"
+  >
+    <mat-icon class="mr-2 w-5! h-5! text-[20px]!"> cancel </mat-icon>
+    Close
+  </button>
+
   <button
     (click)="sendReport()" [disabled]="email.invalid"
     class="mt-8 flex w-full items-center justify-center rounded-xl bg-amber-500 py-3 text-sm  text-white shadow-lg transition-all duration-200 hover:bg-amber-400 hover:shadow-xl disabled:cursor-not-allowed disabled:bg-gray-300 disabled:shadow-none"
@@ -40,5 +49,6 @@
     <mat-icon class="mr-2 w-5! h-5! text-[20px]!"> send </mat-icon>
     Send Report
   </button>
+  </div>
 
 </div>

@@ -12,7 +12,7 @@ export class ReportService {
   constructor (private http: HttpClient) {}
 
   getReport(): Observable<ReportInterface[]> {
-    return this.http.get<ReportInterface[]> ('https://dummyjson.com/c/ccf3-893a-4e66-9f98');
+    return this.http.get<ReportInterface[]> ('https://dummyjson.com/c/167c-52c9-431c-987b');
   }
 
   getApi(): Observable<DashboardInterface[]> {
