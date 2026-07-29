@@ -10,12 +10,12 @@
     </div>
 
     <button
-      [matMenuTriggerFor]="user"
+      [matMenuTriggerFor]="userMenu"
       class="hidden lg:flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-gray-200 shadow-sm hover:shadow-md transition-all duration-300"
     >
         <mat-icon class="w-9 h-9 rounded-full bg-amber-100 text-amber-500">account_circle</mat-icon>
 
-      <span class="font-medium text-gray-700">{{ g_users}}</span>
+      <span class="font-medium text-gray-700">{{user | titlecase}}</span>
 
       <mat-icon class="text-gray-500 text-sm">
         expand_more
@@ -23,11 +23,11 @@
 
     </button>
 
-    <mat-menu #user="matMenu" class="rounded-2xl overflow-hidden">
+    <mat-menu #userMenu="matMenu" class="rounded-2xl overflow-hidden">
       <div class="py-2 min-w-45">
         <a
           class="flex items-center gap-3 px-4 py-3 text-red-500 hover:bg-red-50 transition"
-          routerLink="/logout"
+          (click)="logout()"
         >
           <mat-icon class="text-base">logout</mat-icon>
           Logout
@@ -145,7 +145,7 @@
       </div>
     </mat-menu>
 
-    <!-- SEARCH -->
+
     <div class="relative">
       <input
         type="text"

@@ -1,29 +1,96 @@
-import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { ReportInterface } from '../interface/report';
-import { DashboardInterface } from '../interface/dashboard-interface';
+
+import { ReportInterface } from '../interface/report-interface';
+import { AccountInterface } from '../interface/account-interface';
 
 @Injectable({
-  providedIn: 'root',
+  providedIn: 'root'
 })
 export class ReportService {
 
-  constructor (private http: HttpClient) {}
+  private readonly http = inject(HttpClient);
 
-  getReport(): Observable<ReportInterface[]> {
-    return this.http.get<ReportInterface[]> ('https://dummyjson.com/c/167c-52c9-431c-987b');
+  private readonly baseUrl =
+    'https://train.aheadbanker.com/fineract-provider/api/v1';
+
+  private getHeaders(): HttpHeaders {
+    const token = localStorage.getItem('authKey');
+    // console.log(token)
+
+    return new HttpHeaders({
+      'Content-Type': 'application/json',
+      'Fineract-Platform-TenantId': 'default',
+      'Authorization': `Basic ${token}`
+    });
   }
 
-  getApi(): Observable<DashboardInterface[]> {
-    return this.http.get<DashboardInterface[]> ('https://dummyjson.com/c/aada-22d5-4cc8-8194')
-  } 
+  /**
+   * Get all reports
+   */
+  getReports(): Observable<ReportInterface[]> {
+    return this.http.get<ReportInterface[]>(
+      `${this.baseUrl}/reports`,
+      {
+        headers: this.getHeaders()
+      }
+    );
+  }
 
-  globalState = {
-    user: 'John Doe'
-  };
+  /**
+   * Get report by ID
+   */
+  getReportById(id: number): Observable<ReportInterface> {
+    return this.http.get<ReportInterface>(
+      `${this.baseUrl}/reports/${id}`,
+      {
+        headers: this.getHeaders()
+      }
+    );
+  }
 
-  setGlobalState(user: string) {
-    this.globalState.user = user;
+  /**
+   * Get GL Accounts
+   */
+  getAccounts(): Observable<AccountInterface[]> {
+    return this.http.get<AccountInterface[]>(
+      `${this.baseUrl}/glaccounts`,
+      {
+        headers: this.getHeaders()
+      }
+    );
+  }
+
+  /**
+   * Generic lookup
+   */
+  getLookup(endpoint: string): Observable<any[]> {
+    return this.http.get<any[]>(
+      `${this.baseUrl}/${endpoint}`,
+      {
+        headers: this.getHeaders()
+      }
+    );
+  }
+
+  /**
+   * Run report
+   */
+  runReport(reportName: string, values: Record<string, any>): Observable<any> {
+    let params = new HttpParams();
+    Object.entries(values).forEach(([key, value]) => {
+      if (value !== null && value !== undefined && value !== '') {
+        params = params.set(key, String(value));
+      }
+    });
+
+    return this.http.get<any>(
+      `${this.baseUrl}/runreports/${encodeURIComponent(reportName)}`,
+      {
+        params,
+        headers: this.getHeaders()
+      }
+    );
   }
 }

@@ -1,19 +1,24 @@
-import { CommonModule, NgClass } from '@angular/common';
-import { Component } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { CommonModule } from '@angular/common';
+import { Component, inject, OnInit } from '@angular/core';
+import { Router} from '@angular/router';
 import { MaterialModule } from '../../material/material-module';
 import { FormsModule } from '@angular/forms';
 import { ReportService } from '../../services/reports';
+import { AuthService } from '../../services/auth';
 
 @Component({
   selector: 'app-logs',
-  imports: [MaterialModule, CommonModule, RouterLink, FormsModule],
+  imports: [MaterialModule, CommonModule, FormsModule],
   templateUrl: './logs.html',
 })
-export class Logs {
-  g_users = '';
-  constructor( public reportService: ReportService) {
-    this.g_users = this.reportService.globalState.user;
+export class Logs implements OnInit {
+  user: any = '';
+  
+  public authService = inject(AuthService);
+  public router = inject(Router);
+  
+  ngOnInit(): void {
+    this.user = this.authService.getUserName();    
   }
 
  opened = false;
@@ -135,4 +140,9 @@ applyFilters() {
       ? 'text-red-600 bg-red-100'
       : 'text-yellow-600 bg-yellow-100';
   }
+
+  logout(): void {
+  this.authService.logout();
+  this.router.navigate(['/']);
+}
 }

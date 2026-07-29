@@ -11,6 +11,9 @@ import {MatTableModule} from '@angular/material/table';
 import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
 import {MatDialogModule} from '@angular/material/dialog';
 import {MatDividerModule} from '@angular/material/divider';
+import {MatPaginator, MatPaginatorModule} from '@angular/material/paginator'
+import {MatProgressBarModule} from '@angular/material/progress-bar';
+
 
 const MaterialComponent = [
   MatSidenavModule,
@@ -31,7 +34,10 @@ const MaterialComponent = [
   MatIconModule,
   MatButtonModule,
   MatIconModule,
-  MatDividerModule
+  MatDividerModule,
+  MatPaginatorModule,
+  MatPaginator,
+  MatProgressBarModule
 
 ]
 

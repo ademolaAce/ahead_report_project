@@ -1,109 +1,110 @@
-import { Component, OnInit, computed, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { PageEvent } from '@angular/material/paginator';
 
 import { MaterialModule } from '../../material/material-module';
 import { SearchBtn } from '../../components/search-btn/search-btn';
 
-import { ReportInterface } from '../../interface/report';
+import { AuthService } from '../../services/auth';
 import { ReportService } from '../../services/reports';
+
+import { ReportInterface } from '../../interface/report-interface';
 
 @Component({
   selector: 'app-department',
   standalone: true,
-  imports: [
-    CommonModule,
-    FormsModule,
-    RouterLink,
-    MaterialModule,
-    SearchBtn,
-  ],
-  templateUrl: './department.html',
+  imports: [CommonModule, FormsModule, RouterLink, MaterialModule, SearchBtn],
+  templateUrl: './department.html'
 })
 export class Department implements OnInit {
-  g_user = '';
 
-  allReports = signal<ReportInterface[]>([]);
+  private reportService = inject(ReportService);
+  private authService = inject(AuthService);
+
+  user: any = '';
+
+  reports = signal<ReportInterface[]>([]);
 
   searchText = signal('');
   selectedCategory = signal('All Categories');
   selectedSort = signal('All');
 
-  constructor(private reportService: ReportService) {}
+  pageIndex = signal(0);
+  pageSize = signal(10);
 
   ngOnInit(): void {
-    this.g_user = this.reportService.globalState.user;
-    this.loadReports();
+    this.user = this.authService.getUserName();
+    this.getReports();
   }
 
-  loadReports(): void {
-    this.reportService.getReport().subscribe({
-      next: (data) => {
-        this.allReports.set(data);
+  getReports(): void {
+    this.reportService.getReports().subscribe({
+      next: reports => {
+        this.reports.set(reports);
       },
-      error: (err) => {
-        console.error('Failed to load reports', err);
-      },
+      error: error => {
+        console.error('Unable to load reports', error);
+      }
     });
   }
 
   filteredReports = computed(() => {
-    let data = [...this.allReports()];
-
+    let list = [...this.reports()];
     const search = this.searchText().trim().toLowerCase();
-
     if (search) {
-      data = data.filter(
-        (report) =>
-          report.name.toLowerCase().includes(search) ||
-          report.category.toLowerCase().includes(search) ||
-          report.user.toLowerCase().includes(search) ||
-          report.date.toLowerCase().includes(search)
+      list = list.filter(report =>
+        report.reportName.toLowerCase().includes(search) ||
+        report.reportCategory.toLowerCase().includes(search) ||
+        report.reportType.toLowerCase().includes(search)
       );
     }
 
-    if (
-      this.selectedCategory() &&
-      this.selectedCategory() !== 'All Categories'
-    ) {
-      data = data.filter(
-        (report) => report.category === this.selectedCategory()
+    if (this.selectedCategory() !== 'All Categories') {
+      list = list.filter(report =>
+        report.reportCategory === this.selectedCategory()
       );
     }
 
-    switch (this.selectedSort()) {
-      case 'NameAsc':
-        data.sort((a, b) => a.name.localeCompare(b.name));
-        break;
-
-      case 'Recent':
-        data.sort(
-          (a, b) =>
-            new Date(b.date).getTime() - new Date(a.date).getTime()
-        );
-        break;
-
-      case 'DateOldest':
-        data.sort(
-          (a, b) =>
-            new Date(a.date).getTime() - new Date(b.date).getTime()
-        );
-        break;
+    if (this.selectedSort() !== 'All') {
+      list = list.filter(report =>
+        report.reportType === this.selectedSort()
+      );
     }
+    return list;
+  });
 
-    return data;
+  totalItems = computed(() => this.filteredReports().length);
+
+  pagedReports = computed(() => {
+    const start = this.pageIndex() * this.pageSize();
+    return this.filteredReports().slice(
+      start,
+      start + this.pageSize()
+    );
+
   });
 
   onSearch(value: string): void {
     this.searchText.set(value);
+    this.pageIndex.set(0);
   }
 
   selectCategory(category: string): void {
     this.selectedCategory.set(category);
+    this.pageIndex.set(0);
   }
 
-  selectSort(sort: string): void {
-    this.selectedSort.set(sort);
+  selectSort(type: string): void {
+    this.selectedSort.set(type);
+    this.pageIndex.set(0);
+
   }
+
+  onPageChange(event: PageEvent): void {
+    this.pageIndex.set(event.pageIndex);
+    this.pageSize.set(event.pageSize);
+  }
+
 }

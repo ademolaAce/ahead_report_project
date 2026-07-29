@@ -6,6 +6,11 @@
   <mat-sidenav-content class="bg-white">
     <button matButton (click)="toggleSidenav()">
       <mat-icon class="cursor-pointer">menu</mat-icon>
+     @if (loadingService.loading()) {
+  <div class="fixed inset-0 bg-black/20 flex items-center justify-center z-50">
+    <mat-spinner diameter="40"></mat-spinner>
+  </div>
+}
     </button>
 
     <router-outlet></router-outlet>

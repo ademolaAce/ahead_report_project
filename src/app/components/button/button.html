@@ -1,0 +1,13 @@
+<button
+  [type]="type()"
+  [disabled]="disabled()"
+  [ngClass]="buttonClass()"
+  (click)="onClick()">
+
+  @if (label()) {
+    {{ label() }}
+  } @else {
+    <ng-content></ng-content>
+  }
+
+</button>

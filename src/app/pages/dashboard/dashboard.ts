@@ -1,10 +1,12 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { MaterialModule } from '../../material/material-module';
 import { BarChart } from '../../components/bar-chart/bar-chart';
-import { DashboardInterface } from '../../interface/dashboard-interface';
 import { ReportService } from '../../services/reports';
 import { ChangeDetectorRef } from '@angular/core';
+import { ReportInterface } from '../../interface/report-interface';
+import { AuthService } from '../../services/auth';
+import { MatSnackBar } from '@angular/material/snack-bar';
 
 @Component({
   selector: 'app-dashboard',
@@ -13,8 +15,8 @@ import { ChangeDetectorRef } from '@angular/core';
   templateUrl: './dashboard.html',
 })
 export class Dashboard implements OnInit {
-  dashboardData: DashboardInterface[] = [];
-  g_user = '';
+  dashboardData: ReportInterface[] = [];
+  user: any = '';
   searchText = '';
   activeTab = '6m';
   loading = true;
@@ -25,24 +27,35 @@ export class Dashboard implements OnInit {
     { label: 'All time', value: 'all' },
   ];
 
-  constructor(
-    private reportService: ReportService,
-    private cdr: ChangeDetectorRef
-  ) {}
+  private reportService = inject(ReportService);
+  private cdr = inject(ChangeDetectorRef);
+  private authService = inject(AuthService)
+  private snackBar = inject(MatSnackBar)
 
-  ngOnInit(): void {
-    this.loadDashboardData();
-    this.g_user = this.reportService.globalState.user;
+ ngOnInit(): void {
+  if (!this.authService.isLoggedIn()) {
+    this.authService.logout();
+    return;
   }
 
+  this.user = this.authService.getUserName();
+  this.loadDashboardData();
+}
+
   loadDashboardData(): void {
-    this.reportService.getApi().subscribe({
-      next: (data: DashboardInterface[]) => {
+    this.reportService.getReports().subscribe({
+      next: (data: ReportInterface[]) => {
         this.dashboardData = data;
         this.cdr.detectChanges();
       },
       error: (error) => {
-        this.cdr.detectChanges();
+        this.loading = false;
+        this.snackBar.open('Insufficient privileges to perform this action', 'Close', {
+          duration: 5000,
+          horizontalPosition: 'center',
+          verticalPosition: 'top',
+          panelClass: ['error-snackbar'],
+        });
       },
     });
   }
@@ -51,4 +64,20 @@ export class Dashboard implements OnInit {
   onSearch(value: string): void {
     this.searchText = value;
   }
+
+  getReportCount(): number {
+    return this.dashboardData.length
+  }
+
+  get tableReportsCount(): number {
+  return this.dashboardData.filter(report => report.reportType === 'Table').length;
+}
+
+  get pentahoReportsCount(): number {
+  return this.dashboardData.filter(report => report.reportType === 'Pentaho').length;
+}
+
+  get smsReportsCount(): number {
+  return this.dashboardData.filter(report => report.reportType === 'SMS').length;
+}
 }

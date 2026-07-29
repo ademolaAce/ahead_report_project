@@ -5,54 +5,103 @@
 
       <p class="text-sm text-slate-400 mt-0.5">
           Welcome back, 
-          <span class="font-bold text-slate-700 pl-3 ">{{ g_user }}</span>
+          <span class="font-bold text-slate-700 pl-1 ">{{ user | uppercase }}</span>
         </p></div>
   </header>
 
-  <div class="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-    <div
-      *ngFor="let card of dashboardData"
-      class="flex flex-col gap-3 rounded-xl bg-slate-50 p-2 border border-slate-400 hover:border-slate-200 hover:bg-slate-100 transition-all duration-200"
-    >
-      <div class="flex items-center justify-between">
+<div class="flex gap-6">
 
-        <span class="text-xs font-medium text-slate-400 uppercase tracking-wide">
-          {{card.title}}
-        </span>
-        <span
-          class="flex h-8 w-8 items-center justify-center rounded-lg"
-          [ngClass]="card.label"
-        >
-          <mat-icon class="text-base leading-none">{{ card.iconUrl }}</mat-icon>
-        </span>
-      </div>
-
+  <div class="flex-1 bg-white rounded-2xl border border-gray-200 shadow-sm p-6 hover:shadow-lg transition-all duration-300">
+    <div class="flex items-center justify-between">
       <div>
-        <p class="text-3xl font-medium text-slate-800 leading-none">
-          {{ card.value }}
+        <p class="text-xs font-semibold uppercase tracking-wider text-gray-500">
+          Total Reports
+        </p>
+        <h2 class="mt-2 text-4xl font-bold text-gray-900">
+          {{ getReportCount() }}
+        </h2>
+        <p class="mt-1 text-sm text-gray-400">
+          Available reports
         </p>
       </div>
+
+      <div class="flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-100">
+        <mat-icon class="text-blue-600 w-12 h-12">description</mat-icon>
+      </div>
     </div>
   </div>
 
-  <div class="mt-6 rounded-xl border border-slate-100 bg-white p-5">
-    <div class="flex items-center justify-between mb-5">
-      <div class="flex items-center gap-4">
-        <h2 class="text-sm font-medium text-slate-700">
-          Report submission trends
+  <div class="flex-1 bg-white rounded-2xl border border-gray-200 shadow-sm p-6 hover:shadow-lg transition-all duration-300">
+    <div class="flex items-center justify-between">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-wider text-gray-500">
+          Table Reports
+        </p>
+        <h2 class="mt-2 text-4xl font-bold text-gray-900">
+          {{ tableReportsCount }}
         </h2>
-        <div class="flex items-center gap-1.5 text-xs text-slate-400">
+        <p class="mt-1 text-sm text-gray-400">
+          Table-based reports
+        </p>
+      </div>
+
+      <div class="flex h-16 w-16 items-center justify-center rounded-2xl bg-green-100">
+        <mat-icon class="text-green-600 w-12 h-12">table_chart</mat-icon>
+      </div>
+    </div>
+  </div>
+
+  <div class="flex-1 bg-white rounded-2xl border border-gray-200 shadow-sm p-6 hover:shadow-lg transition-all duration-300">
+    <div class="flex items-center justify-between">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-wider text-gray-500">
+          Pentaho Reports
+        </p>
+        <h2 class="mt-2 text-4xl font-bold text-gray-900">
+          {{ pentahoReportsCount }}
+        </h2>
+        <p class="mt-1 text-sm text-gray-400">
+          Pentaho-based reports
+        </p>
+      </div>
+
+      <div class="flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-100">
+        <mat-icon class="text-amber-600 w-12 h-12">analytics</mat-icon>
+      </div>
+    </div>
+  </div>
+
+  <div class="flex-1 bg-white rounded-2xl border border-gray-200 shadow-sm p-6 hover:shadow-lg transition-all duration-300">
+    <div class="flex items-center justify-between">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-wider text-gray-500">
+          SMS Reports
+        </p>
+        <h2 class="mt-2 text-4xl font-bold text-gray-900">
+          {{ smsReportsCount }}
+        </h2>
+        <p class="mt-1 text-sm text-gray-400">
+          SMS-based reports
+        </p>
+      </div>
+
+      <div class="flex h-16 w-16 items-center justify-center rounded-2xl bg-red-100">
+        <mat-icon class="text-red-600 w-12 h-12">sms</mat-icon>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+    <div class="mt-6 rounded-xl border border-slate-100 bg-white p-5">
+      <span class="flex items-center gap-4">
+        <h2 class="text-sm font-medium text-slate-700"> Report submission trends </h2>
           <span class="inline-block h-2 w-2 rounded-full bg-blue-400"></span>
           Reports submitted
-        </div>
+      </span>
+      <div class="flex-1">
+        <app-bar-chart />
       </div>
 
-      <div class="flex gap-1">
-      </div>
     </div>
-    <app-bar-chart></app-bar-chart>
-    <div>
-      <h3>Recent Reports</h3>
-    </div>
-  </div>
 </div>

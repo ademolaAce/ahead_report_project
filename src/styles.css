@@ -10,3 +10,16 @@
 button {
     cursor: pointer;
 }
+
+/* :host ::ng-deep .mat-mdc-paginator {
+  width: auto;
+} */
+
+.success-snackbar {
+  @apply bg-green-500 text-white rounded-lg;
+}
+
+.error-snackbar {
+  --mdc-snackbar-container-color: #640801;
+  --mat-snack-bar-button-color: white;
+}

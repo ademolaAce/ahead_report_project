@@ -1,0 +1,38 @@
+<div class="p-6 bg-linear-to-br from-gray-50 to-gray-100 min-h-screen">
+  <h2 class="text-2xl font-bold text-gray-800 mb-6">All Accounts and GL Codes</h2>
+
+  <div class="overflow-x-auto bg-white rounded-xl shadow border border-gray-200">
+    <table class="min-w-full divide-y divide-gray-200">
+      <thead class="bg-gray-50">
+        <tr>
+          <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Name</th>
+          <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">GL Code</th>
+        </tr>
+      </thead>
+
+      <tbody class="divide-y divide-gray-100">
+        <tr *ngFor="let item of pagedAccounts" class="hover:bg-gray-50 transition-colors">
+          <td class="px-6 py-4 text-sm text-gray-800">
+            {{ item.name }}
+          </td>
+
+          <td class="px-6 py-4 text-sm text-gray-600">
+            {{ item.glCode }}
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="w-full border-t border-gray-200 bg-white p-4">
+      <mat-paginator
+        class="w-full bg-amber-700"
+        [length]="totalItems"
+        [pageSize]="pageSize"
+        [pageIndex]="pageIndex"
+        [pageSizeOptions]="[5, 10, 20]"
+        [showFirstLastButtons]="true"
+        (page)="onPageChange($event)"
+      >
+      </mat-paginator>
+    </div>
+  </div>
+</div>

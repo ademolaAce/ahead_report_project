@@ -9,6 +9,6 @@ import { MaterialModule } from '../../material/material-module';
   templateUrl: './hero-section.html',
 })
 export class HeroSection {
-  imgSrc = '../assets/mockup.jpg';
+  imgSrc = '../assets/mifos-logo-flat.png';
   tittle = 'Report Portal'
 }

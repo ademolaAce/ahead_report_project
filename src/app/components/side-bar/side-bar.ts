@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { MaterialModule } from '../../material/material-module';
 import { CommonModule } from '@angular/common';
 import { ReportService } from '../../services/reports';
+import { AuthService } from '../../services/auth';
 
 @Component({
   selector: 'app-side-bar',
@@ -12,10 +13,10 @@ import { ReportService } from '../../services/reports';
   templateUrl: './side-bar.html',
 })
 export class SideBar {
-  user = '';
+  user: any = '';
   
-  constructor(private router: Router, private reportService: ReportService) {
-    this.user = this.reportService.globalState.user;
+  constructor(private router: Router, private reportService: ReportService, private authService: AuthService) {
+    this.user = this.authService.getUserName();
   }
 
 
@@ -58,5 +59,10 @@ toggleDept(): void {
 
 goToRoute(route: string) {
   this.router.navigate([route]);
+}
+
+logout(): void {
+  this.authService.logout();
+  this.router.navigate(['/']);
 }
 }
