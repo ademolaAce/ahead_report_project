@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
-import {FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators} from '@angular/forms';
+import { ChangeDetectorRef, Component, OnInit, ViewChild, inject } from '@angular/core';
+import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 
@@ -11,6 +11,9 @@ import { EmailReport } from '../../components/email-report/email-report';
 import { ReportService } from '../../services/reports';
 import { REPORT_PARAMETER_MAP } from '../../config/report-parameters';
 import { ReportInterface } from '../../interface/report-interface';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { MatPaginator, PageEvent } from '@angular/material/paginator';
+
 
 @Component({
   selector: 'app-report-page',
@@ -24,6 +27,7 @@ export class ReportPage implements OnInit {
   private readonly reportService = inject(ReportService);
   private readonly dialog = inject(MatDialog);
   private readonly cdr = inject(ChangeDetectorRef);
+  private snackBar = inject(MatSnackBar)
 
   readonly parameterMap = REPORT_PARAMETER_MAP;
   report!: ReportInterface;
@@ -40,6 +44,11 @@ export class ReportPage implements OnInit {
 
   form = new FormGroup({});
 
+  @ViewChild(MatPaginator) paginator!: MatPaginator;
+
+pageSize = 10;
+pageIndex = 0;
+
   ngOnInit(): void {
 
     this.route.params.subscribe(params => {
@@ -49,35 +58,35 @@ export class ReportPage implements OnInit {
 
   }
 
-  /**
-   * Load report
-   */
+
   loadReport(): void {
-    this.loading = true;
-    this.reportService.getReportById(this.reportId).subscribe({
-      next: report => {
-        this.report = report;
-        this.name = report.reportName;
-        this.parameters = report.reportParameters ?? [];
-        this.cdr.detectChanges
 
-        this.buildForm();
-        this.loadDropdowns();
+  this.loading = true;
 
-        this.loading = false;
-      },
+  this.reportService.getReportById(this.reportId).subscribe({
 
-      error: err => {
-        console.error('Unable to load report', err);
-        this.loading = false;
-      }
+    next: report => {
 
-    });
+      this.report = report;
+      this.name = report.reportName;
+      this.parameters = report.reportParameters ?? [];
 
-  }
+      this.buildForm();
+      this.loadDropdowns();
 
+      this.loading = false;
+    },
+
+    error: err => {
+      console.error('Unable to load report', err);
+      this.loading = false;
+    }
+
+  });
+
+}
   /**
-   * Build dynamic form
+   * Dynamic form
    */
   buildForm(): void {
     const controls: Record<string, FormControl> = {};
@@ -99,6 +108,7 @@ export class ReportPage implements OnInit {
     });
 
     this.form = new FormGroup(controls);
+            console.log(this.form.value)
 
   }
 
@@ -109,76 +119,93 @@ export class ReportPage implements OnInit {
     this.loadedEndpoints.clear();
     this.parameters.forEach(parameter => {
       const config = this.parameterMap[parameter.parameterName];
-      if (!config?.endpoint) {
-        return;
-      }
-      if (this.loadedEndpoints.has(config.endpoint)) {
-        return;
-
-      }
+      if (!config?.endpoint) { return; }
+      if (this.loadedEndpoints.has(config.endpoint)) { return; }
       this.loadedEndpoints.add(config.endpoint);
-      this.loadLookup(
-        config.endpoint,
-        config.controlName
-      );
-
+      this.loadLookup(config.endpoint, config.controlName);
     });
-
   }
 
   /**
    * Generic lookup loader
    */
-  loadLookup(
-    endpoint: string,
-    controlName: string
-  ): void {
+  loadLookup(endpoint: string, controlName: string): void {
+    // this.reportService
+    //   .getLookup('runreports/loanPurposeIdSelectAll?parameterType=true')
+    //   .subscribe(data => console.log('data', data));
+
 
     this.reportService.getLookup(endpoint).subscribe({
 
-      next: data => {
+      next: (data: any) => {
+        let items: any[] = [];
+        if (Array.isArray(data)) {
+          items = data;
+        }
+        else if (data.pageItems) {
+          items = data.pageItems;
+        }
+        else if (data.selectedCurrencyOptions) {
+          items = data.selectedCurrencyOptions;
+        }
+        else if (data.selectedOfficeOptions) {
+          items = data.selectedOfficeOptions;
+        }
+        else if (data.selectedLoanOfficerOptions) {
+          items = data.selectedLoanOfficerOptions;
+        }
+        else if (data.selectedLoanProducts) {
+          items = data.selectedLoanProducts;
+        }
+        // else if {data.}
+        else if (data.columnHeaders && data.data) {
+          items = data.data.map((row: any) => {
+            const obj: any = {};
+            data.columnHeaders.forEach((column: any, index: number) => {
+              obj[column.columnName] = row.row[index];
+            });
 
-        this.dropdownData = {
+            return obj;
 
-          ...this.dropdownData,
+          });
 
-          [controlName]: data
+        }
+        else if (data.selectedGLAccounts) {
+          items = data.selectedGLAccounts;
+        }
 
-        };
+        this.dropdownData[controlName] = items;
 
       },
 
       error: err => {
-
-        console.error(
-          `Failed loading ${endpoint}`,
-          err
-        );
-
+        console.log('error', err.message)
+        this.snackBar.open('Failed to load report', 'Close', {
+          duration: 5000,
+          horizontalPosition: 'center',
+          verticalPosition: 'top',
+          panelClass: ['error-snackbar'],
+        });
       }
 
     });
 
   }
-
   /**
    * Run report
    */
   runReport(): void {
 
     if (this.form.invalid) {
-
       this.form.markAllAsTouched();
-
       return;
-
     }
 
     this.loading = true;
 
     this.reportService.runReport(
-      this.report.reportName,
-      this.form.getRawValue()
+  this.report.reportName,
+  this.form.getRawValue()
     ).subscribe({
 
       next: result => {
@@ -192,6 +219,7 @@ export class ReportPage implements OnInit {
         this.opened = false;
 
         this.loading = false;
+        console.log(this.reportResult)
 
         this.cdr.detectChanges();
 
@@ -239,16 +267,75 @@ export class ReportPage implements OnInit {
 
   getOptionLabel(item: any): string {
 
-  return (
-    item.name ??
-    item.displayName ??
-    item.code ??
-    item.currency ??
-    item.label ??
-    item.value ??
-    item.id
+    return (
+      item.name ??
+      item.displayName ??
+      item.code ??
+      item.currency ??
+      item.label ??
+      item.value ??
+      item.id
+    );
+
+  }
+
+  downloadCSV(): void {
+
+  if (!this.reportResult) {
+    return;
+  }
+
+  // Headers
+  const headers = this.reportResult.columnHeaders
+  .map((c: any) => c.columnName);
+
+  // Rows
+  const rows = this.reportResult.data.map(
+    (r: any) => r.row
   );
+
+  // Build CSV
+  const csv = [
+    headers.join(','),
+    ...rows.map((row: any[]) =>
+      row.map(value => `"${String(value ?? '').replace(/"/g, '""')}"`).join(',')
+    )
+  ].join('\n');
+
+  // Download
+  const blob = new Blob([csv], {
+    type: 'text/csv;charset=utf-8;'
+  });
+
+  const url = window.URL.createObjectURL(blob);
+
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `${this.name}.csv`;
+
+  link.click();
+
+  window.URL.revokeObjectURL(url);
+console.log('Headers:', headers);
+}
+
+get pagedRows(): any[] {
+
+  if (!this.reportResult?.data) {
+    return [];
+  }
+
+  const start = this.pageIndex * this.pageSize;
+  const end = start + this.pageSize;
+
+  return this.reportResult.data.slice(start, end);
 
 }
 
+onPageChange(event: PageEvent): void {
+
+  this.pageIndex = event.pageIndex;
+  this.pageSize = event.pageSize;
+
+}
 }

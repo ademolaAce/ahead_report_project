@@ -1,5 +1,4 @@
 <div class="min-h-screen bg-slate-50 p-6">
-  <!-- Header -->
   <div class="mb-8">
     <h1 class="text-3xl font-bold text-slate-900">Run Report</h1>
 
@@ -24,49 +23,39 @@
                 {{ config.label }}
               </label>
 
-              <input
-                *ngIf="config.type === 'text'"
-                [formControlName]="config.controlName"
-                type="text"
-                class="w-full h-11 px-4 border border-slate-300 rounded-xl focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none transition"
-              />
+              <input *ngIf="config.type === 'text'" [formControlName]="config.controlName" type="text"
+                class="w-full h-11 px-4 border border-slate-300 rounded-xl focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none transition" />
 
               <!-- Number Input -->
-              <input
-                *ngIf="config.type === 'number'"
-                [formControlName]="config.controlName"
-                type="number"
-                class="w-full h-11 px-4 border border-slate-300 rounded-xl focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none transition"
-              />
+              <input *ngIf="config.type === 'number'" [formControlName]="config.controlName" type="number"
+                class="w-full h-11 px-4 border border-slate-300 rounded-xl focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none transition" />
 
               <!-- Date Input -->
-              <input
-                *ngIf="config.type === 'date'"
-                [formControlName]="config.controlName"
-                type="date"
-                class="w-full h-11 px-4 border border-slate-300 rounded-xl focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none transition"
-              />
+              <input *ngIf="config.type === 'date'" [formControlName]="config.controlName" type="date"
+                class="w-full h-11 px-4 border border-slate-300 rounded-xl focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none transition" />
 
               <!-- Select -->
-              <select
-                *ngIf="config.type === 'select'"
-                [formControlName]="config.controlName"
-                class="w-full h-11 px-4 border border-slate-300 rounded-xl focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none transition"
-              >
+              <select *ngIf="config.type === 'select'" [formControlName]="config.controlName"
+                class="w-full h-11 px-4 border border-slate-300 rounded-xl focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none transition">
                 <option value="">Select {{ config.label }}</option>
 
-                <option *ngFor="let item of dropdownData[config.controlName]" [value]="item.id">
-                  {{ getOptionLabel(item) }}
+                <option *ngFor="let item of dropdownData[config.controlName]"
+                  [value]="item.id ?? item.code ?? item.glCode">
+                  {{
+                  item.name ??
+                  item.displayName ??
+                  item.code_value ??
+                  item.displayLabel ??
+                  item.glName ??
+                  item.glCode
+                  }}
                 </option>
               </select>
 
               <!-- Validation -->
-              <p
-                *ngIf="
+              <p *ngIf="
                   form.get(config.controlName)?.touched && form.get(config.controlName)?.invalid
-                "
-                class="mt-1 text-sm text-red-500"
-              >
+                " class="mt-1 text-sm text-red-500">
                 {{ config.label }} is required.
               </p>
             </ng-container>
@@ -94,15 +83,19 @@
         <div class="flex justify-between items-center mb-6">
           <h2 class="text-xl font-bold">Report Output</h2>
 
-          <span *ngIf="selectedStatus" class="px-3 py-1 rounded-full bg-green-100 text-green-700">
+          <span
+            *ngIf="selectedStatus"
+            class="px-3 py-1 rounded-full"
+            [ngClass]="{
+              'bg-green-100 text-green-700': selectedStatus === 'Report Generated',
+              'bg-red-100 text-red-700': selectedStatus === 'Failed',
+            }"
+          >
             {{ selectedStatus }}
           </span>
         </div>
 
-        <div
-          *ngIf="hideModal"
-          class="h-80 border-2 border-dashed rounded-xl flex items-center justify-center"
-        >
+        <div *ngIf="hideModal" class="h-80 border-2 border-dashed rounded-xl flex items-center justify-center">
           <div class="text-center">
             <mat-icon class="text-6xl text-slate-300"> description </mat-icon>
 
@@ -112,9 +105,49 @@
           </div>
         </div>
 
-        <div *ngIf="!hideModal">
-          <!-- Table goes here -->
-        </div>
+        <div *ngIf="!hideModal && reportResult">
+
+  <div class="overflow-x-auto rounded-lg border">
+
+    <table class="min-w-full divide-y divide-gray-200">
+
+      <thead class="bg-slate-100">
+        <tr>
+          <th
+            *ngFor="let column of reportResult.columnHeaders"
+            class="px-4 py-3 text-left text-sm font-semibold text-gray-700"
+          >
+            {{ column.columnName }}
+          </th>
+        </tr>
+      </thead>
+
+      <tbody class="divide-y divide-gray-100">
+
+        <tr *ngFor="let record of pagedRows">
+
+          <td
+            *ngFor="let value of record.row"
+            class="px-4 py-3 text-sm text-gray-700"
+          >
+            {{ value }}
+          </td>
+
+        </tr>
+
+      </tbody>
+    </table>
+  </div>
+  <mat-paginator
+      [length]="reportResult?.data?.length || 0"
+      [pageIndex]="pageIndex"
+      [pageSize]="pageSize"
+      [pageSizeOptions]="[5,10,25,50,100]"
+      (page)="onPageChange($event)"
+      showFirstLastButtons>
+  </mat-paginator>
+
+</div>
 
         <div class="flex justify-end gap-3 mt-8">
           <app-button variant="secondary">
@@ -123,7 +156,7 @@
             View
           </app-button>
 
-          <app-button variant="primary">
+          <app-button variant="primary" (clicked)="downloadCSV()">
             <mat-icon>download</mat-icon>
 
             Download

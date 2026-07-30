@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, EventEmitter, OnInit, Output, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -15,7 +15,7 @@ import { ReportInterface } from '../../interface/report-interface';
 @Component({
   selector: 'app-department',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, MaterialModule, SearchBtn],
+  imports: [CommonModule, FormsModule, RouterLink, MaterialModule],
   templateUrl: './department.html'
 })
 export class Department implements OnInit {
@@ -56,7 +56,7 @@ export class Department implements OnInit {
     if (search) {
       list = list.filter(report =>
         report.reportName.toLowerCase().includes(search) ||
-        report.reportCategory.toLowerCase().includes(search) ||
+        report.reportCategory?.toLowerCase().includes(search) ||
         report.reportType.toLowerCase().includes(search)
       );
     }
@@ -106,5 +106,7 @@ export class Department implements OnInit {
     this.pageIndex.set(event.pageIndex);
     this.pageSize.set(event.pageSize);
   }
+
+
 
 }

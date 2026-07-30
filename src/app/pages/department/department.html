@@ -6,13 +6,10 @@
       <p class="text-gray-500 mt-1 text-sm">Browse, organize and run all reports from one place</p>
     </div>
 
-    <button
-      [matMenuTriggerFor]="userlogout"
-      class="flex items-center gap-3 px-4 py-2 rounded-2xl bg-white border border-gray-200 shadow-sm hover:shadow-lg transition-all duration-300"
-    >
+    <button [matMenuTriggerFor]="userlogout"
+      class="flex items-center gap-3 px-4 py-2 rounded-2xl bg-white border border-gray-200 shadow-sm hover:shadow-lg transition-all duration-300">
       <div
-        class="w-10 h-10 rounded-full bg-linear-to-r from-amber-400 to-orange-400 flex items-center justify-center text-white shadow-md"
-      >
+        class="w-10 h-10 rounded-full bg-linear-to-r from-amber-400 to-orange-400 flex items-center justify-center text-white shadow-md">
         <mat-icon>account_circle</mat-icon>
       </div>
 
@@ -24,10 +21,7 @@
 
     <mat-menu #userlogout="matMenu" class="rounded-2xl overflow-hidden">
       <div class="py-1 min-w-45">
-        <a
-          routerLink="/logout"
-          class="flex items-center gap-3 px-4 py-3 text-red-500 hover:bg-red-50 transition"
-        >
+        <a routerLink="/logout" class="flex items-center gap-3 px-4 py-3 text-red-500 hover:bg-red-50 transition">
           <mat-icon>logout</mat-icon>
           Logout
         </a>
@@ -37,12 +31,17 @@
 
   <div class="bg-white rounded-3xl border border-gray-200 shadow-sm p-5">
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
-      <app-search-btn (searchChange)="onSearch($event)"></app-search-btn>
+      <div class="relative">
+        <input type="text" placeholder="Search reports..." [(ngModel)]="searchText"
+          class="w-full h-12 rounded-2xl border border-gray-200 bg-gray-50 px-4 text-sm focus:ring-2 focus:ring-amber-300 focus:border-transparent focus:outline-none transition" />
 
-      <button
-        [matMenuTriggerFor]="categorymenu"
-        class="h-12 rounded-2xl border border-gray-200 bg-gray-50 px-4 flex items-center justify-between hover:bg-white hover:shadow-sm transition"
-      >
+        <mat-icon class="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400">
+          search
+        </mat-icon>
+      </div>
+
+      <button [matMenuTriggerFor]="categorymenu"
+        class="h-12 rounded-2xl border border-gray-200 bg-gray-50 px-4 flex items-center justify-between hover:bg-white hover:shadow-sm transition">
         <div class="flex items-center gap-2">
           <mat-icon class="text-amber-500 text-[20px]"> category </mat-icon>
 
@@ -55,51 +54,37 @@
 
       <mat-menu #categorymenu="matMenu" class="rounded-2xl overflow-hidden">
         <div class="py-2 min-w-60">
-          <button
-            (click)="selectCategory('All Categories')"
-            class="w-full text-left px-4 py-3 hover:bg-amber-50 hover:text-amber-600 transition"
-          >
+          <button (click)="selectCategory('All Categories')"
+            class="w-full text-left px-4 py-3 hover:bg-amber-50 hover:text-amber-600 transition">
             All Categories
           </button>
 
-          <button
-            class="w-full text-left px-4 py-3 hover:bg-amber-50 hover:text-amber-600 transition"
-            (click)="selectCategory('Loan')"
-          >
+          <button class="w-full text-left px-4 py-3 hover:bg-amber-50 hover:text-amber-600 transition"
+            (click)="selectCategory('Loan')">
             Loan
           </button>
 
-          <button
-            class="w-full text-left px-4 py-3 hover:bg-amber-50 hover:text-amber-600 transition"
-            (click)="selectCategory('Accounting')"
-          >
+          <button class="w-full text-left px-4 py-3 hover:bg-amber-50 hover:text-amber-600 transition"
+            (click)="selectCategory('Accounting')">
             Accounting
           </button>
-          <button
-            class="w-full text-left px-4 py-3 hover:bg-amber-50 hover:text-amber-600 transition"
-            (click)="selectCategory('Client')"
-          >
+          <button class="w-full text-left px-4 py-3 hover:bg-amber-50 hover:text-amber-600 transition"
+            (click)="selectCategory('Client')">
             Client
           </button>
-          <button
-            class="w-full text-left px-4 py-3 hover:bg-amber-50 hover:text-amber-600 transition"
-            (click)="selectCategory('Savings')"
-          >
+          <button class="w-full text-left px-4 py-3 hover:bg-amber-50 hover:text-amber-600 transition"
+            (click)="selectCategory('Savings')">
             Savings
           </button>
-          <button
-            class="w-full text-left px-4 py-3 hover:bg-amber-50 hover:text-amber-600 transition"
-            (click)="selectCategory('Mobile Banking')"
-          >
+          <button class="w-full text-left px-4 py-3 hover:bg-amber-50 hover:text-amber-600 transition"
+            (click)="selectCategory('Mobile Banking')">
             Mobile Banking
           </button>
         </div>
       </mat-menu>
 
-      <button
-        [matMenuTriggerFor]="sortMenu"
-        class="h-12 rounded-2xl border border-gray-200 bg-gray-50 px-4 flex items-center justify-between hover:bg-white hover:shadow-sm transition"
-      >
+      <button [matMenuTriggerFor]="sortMenu"
+        class="h-12 rounded-2xl border border-gray-200 bg-gray-50 px-4 flex items-center justify-between hover:bg-white hover:shadow-sm transition">
         <div class="flex items-center gap-2">
           <mat-icon class="text-amber-500 text-[20px]"> unknown document </mat-icon>
 
@@ -112,31 +97,23 @@
 
       <mat-menu #sortMenu="matMenu" class="rounded-2xl overflow-hidden">
         <div class="py-2 min-w-60">
-          <button
-            (click)="selectSort('All')"
-            class="w-full text-left px-4 py-3 hover:bg-amber-50 hover:text-amber-600 transition"
-          >
+          <button (click)="selectSort('All')"
+            class="w-full text-left px-4 py-3 hover:bg-amber-50 hover:text-amber-600 transition">
             All
           </button>
 
-          <button
-            class="w-full text-left px-4 py-3 hover:bg-amber-50 hover:text-amber-600 transition"
-            (click)="selectSort('Table')"
-          >
+          <button class="w-full text-left px-4 py-3 hover:bg-amber-50 hover:text-amber-600 transition"
+            (click)="selectSort('Table')">
             Table
           </button>
 
-          <button
-            class="w-full text-left px-4 py-3 hover:bg-amber-50 hover:text-amber-600 transition"
-            (click)="selectSort('Pentaho')"
-          >
+          <button class="w-full text-left px-4 py-3 hover:bg-amber-50 hover:text-amber-600 transition"
+            (click)="selectSort('Pentaho')">
             Pentaho
           </button>
 
-          <button
-            class="w-full text-left px-4 py-3 hover:bg-amber-50 hover:text-amber-600 transition"
-            (click)="selectSort('SMS')"
-          >
+          <button class="w-full text-left px-4 py-3 hover:bg-amber-50 hover:text-amber-600 transition"
+            (click)="selectSort('SMS')">
             SMS
           </button>
         </div>
@@ -156,49 +133,35 @@
           <table class="w-full border-collapse">
             <thead class="bg-white">
               <tr class="border-b border-gray-200">
-                <th
-                  class="text-left px-6 py-4 text-xs font-semibold uppercase tracking-wider text-gray-500"
-                >
+                <th class="text-left px-6 py-4 text-xs font-semibold uppercase tracking-wider text-gray-500">
                   Report Name
                 </th>
 
-                <th
-                  class="text-left px-6 py-4 text-xs font-semibold uppercase tracking-wider text-gray-500"
-                >
+                <th class="text-left px-6 py-4 text-xs font-semibold uppercase tracking-wider text-gray-500">
                   Category
                 </th>
 
-                <th
-                  class="text-left px-6 py-4 text-xs font-semibold uppercase tracking-wider text-gray-500"
-                >
+                <th class="text-left px-6 py-4 text-xs font-semibold uppercase tracking-wider text-gray-500">
                   Type
                 </th>
 
-                <th
-                  class="text-left px-6 py-4 text-xs font-semibold uppercase tracking-wider text-gray-500"
-                >
+                <th class="text-left px-6 py-4 text-xs font-semibold uppercase tracking-wider text-gray-500">
                   Core
                 </th>
 
-                <th
-                  class="text-left px-6 py-4 text-xs font-semibold uppercase tracking-wider text-gray-500"
-                >
+                <th class="text-left px-6 py-4 text-xs font-semibold uppercase tracking-wider text-gray-500">
                   In-Use
                 </th>
 
-                <th
-                  class="text-left pr-6 py-4 text-xs font-semibold uppercase tracking-wider text-gray-500"
-                >
+                <th class="text-left pr-6 py-4 text-xs font-semibold uppercase tracking-wider text-gray-500">
                   Action
                 </th>
               </tr>
             </thead>
 
             <tbody>
-              <tr
-                *ngFor="let element of pagedReports()"
-                class="border-b border-gray-100 hover:bg-amber-50/30 transition duration-200"
-              >
+              <tr *ngFor="let element of pagedReports()"
+                class="border-b border-gray-100 hover:bg-amber-50/30 transition duration-200">
                 <td class="px-6 py-5">
                   <div class="flex items-center gap-3">
                     <div class="w-11 h-11 rounded-xl bg-amber-100 flex items-center justify-center">
@@ -217,8 +180,7 @@
 
                 <td class="px-6 py-5">
                   <span
-                    class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-700"
-                  >
+                    class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-700">
                     {{ element.reportCategory }}
                   </span>
                 </td>
@@ -236,29 +198,19 @@
                 </td>
 
                 <td class="py-4 text-center flex gap-1">
-                  <button
-                    [routerLink]="['/report', element.id]"
-                    class="p-3 rounded-xl bg-slate-100 hover:bg-slate-200 transition"
-                  >
+                  <button [routerLink]="['/report', element.id]"
+                    class="p-3 rounded-xl bg-slate-100 hover:bg-slate-200 transition">
                     <mat-icon class="text-gray-600"> play_arrow </mat-icon>
                   </button>
                 </td>
               </tr>
             </tbody>
-
-              
           </table>
           <div class="w-full border-t border-gray-200 bg-white p-4">
-                <mat-paginator
-                  [length]="totalItems()"
-                  [pageIndex]="pageIndex()"
-                  [pageSize]="pageSize()"
-                  [pageSizeOptions]="[5, 10, 20]"
-                  [showFirstLastButtons]="true"
-                  (page)="onPageChange($event)"
-                >
-                </mat-paginator>
-              </div>
+            <mat-paginator [length]="totalItems()" [pageIndex]="pageIndex()" [pageSize]="pageSize()"
+              [pageSizeOptions]="[5, 10, 20]" [showFirstLastButtons]="true" (page)="onPageChange($event)">
+            </mat-paginator>
+          </div>
         </div>
       </div>
     </div>

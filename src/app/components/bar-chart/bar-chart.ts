@@ -3,6 +3,7 @@ import { BaseChartDirective } from 'ng2-charts';
 import { ChartConfiguration, ChartType } from 'chart.js';
 import { ReportService } from '../../services/reports';
 import { ReportInterface } from '../../interface/report-interface';
+import { MatSnackBar } from '@angular/material/snack-bar';
 
 @Component({
   selector: 'app-bar-chart',
@@ -16,6 +17,7 @@ export class BarChart implements OnInit {
   chart?: BaseChartDirective;
 
   private reportService = inject(ReportService);
+  private snackBar = inject(MatSnackBar)
 
   reportData: ReportInterface[] = [];
 
@@ -98,10 +100,15 @@ export class BarChart implements OnInit {
         // Redraw the chart
         this.chart?.update();
 
-        console.log(this.barChartData.datasets[0].data);
+        // console.log(this.barChartData.datasets[0].data);
       },
       error: (err) => {
-        console.error(err);
+        this.snackBar.open(err, 'Close', {
+                duration: 5000,
+                horizontalPosition: 'center',
+                verticalPosition: 'top',
+                panelClass: ['error-snackbar'],
+              });
       }
     });
   }

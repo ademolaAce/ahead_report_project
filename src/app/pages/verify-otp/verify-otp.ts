@@ -2,53 +2,47 @@ import { CommonModule } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { AuthService } from '../../services/auth';
 
 @Component({
   selector: 'app-verify-otp',
   standalone: true,
-  imports: [
-    CommonModule,
-    FormsModule,
-    RouterLink
-  ],
-  templateUrl: './verify-otp.html'
+  imports: [CommonModule, FormsModule, RouterLink],
+  templateUrl: './verify-otp.html',
 })
 export class VerifyOtp {
-
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
+  private snackBar = inject(MatSnackBar);
 
   otp = '';
   loading = false;
 
   verifyOTP(): void {
-
     if (this.otp.trim().length !== 5) {
-      alert('Please enter a valid 5-digit verification code.');
+      this.snackBar.open(
+        'Please enter the 5-digit verification code sent to your email.',
+        'Close',
+        {
+          duration: 5000,
+          horizontalPosition: 'center',
+          verticalPosition: 'top',
+          panelClass: ['success-snackbar'],
+        },
+      );
       return;
+      
     }
 
     this.loading = true;
 
     this.authService.verifyOTP(this.otp).subscribe({
-
       next: (response: any) => {
-
         this.loading = false;
-
         console.log('OTP Response:', response);
-
-        /**
-         * Save session if backend returns anything new
-         */
-        this.authService.saveSession(response);
-
-        /**
-         * Restore username
-         */
-        const username = sessionStorage.getItem('username');
+        this.authService.saveSession(response); //Save session if backend returns anything new
+        const username = sessionStorage.getItem('username'); //Store username
 
         if (username) {
           localStorage.setItem('username', username);
@@ -57,53 +51,45 @@ export class VerifyOtp {
         sessionStorage.removeItem('username');
         sessionStorage.removeItem('userId');
 
-        console.log('Auth Key:', localStorage.getItem('authKey'));
-        console.log('TFA Token:', localStorage.getItem('tfaToken'));
-
         this.router.navigate(['/dashboard']);
-
       },
 
       error: (err) => {
-
         this.loading = false;
-
-        console.error('OTP Verification Error', err);
-
-        alert('Invalid verification code.');
-
-      }
-
+        // console.error('OTP Verification Error', err);
+        this.snackBar.open('Invalid verification code.', 'Close', {
+          duration: 5000,
+          horizontalPosition: 'center',
+          verticalPosition: 'top',
+          panelClass: ['error-snackbar'],
+        });
+      },
     });
-
   }
 
   resendCode(): void {
-
     this.loading = true;
-
     this.authService.resendOTP().subscribe({
-
       next: () => {
-
         this.loading = false;
-
-        alert('A new verification code has been sent.');
-
+        this.snackBar.open('A new verification code has been sent.', 'Close', {
+          duration: 5000,
+          horizontalPosition: 'center',
+          verticalPosition: 'top',
+          panelClass: ['error-snackbar'],
+        });
       },
 
       error: (err) => {
-
         this.loading = false;
-
-        console.error(err);
-
-        alert('Unable to resend verification code.');
-
-      }
-
+        // console.error(err);
+        this.snackBar.open('Unable to resend verification code.', 'Close', {
+          duration: 5000,
+          horizontalPosition: 'center',
+          verticalPosition: 'top',
+          panelClass: ['error-snackbar'],
+        });
+      },
     });
-
   }
-
 }

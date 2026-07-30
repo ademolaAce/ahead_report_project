@@ -65,6 +65,11 @@ export class ReportService {
   /**
    * Generic lookup
    */
+//   getLookup(endpoint: string): Observable<any> {
+//   return this.http.get<any>(
+//     `${this.baseUrl}/${endpoint}`
+//   );
+// }
   getLookup(endpoint: string): Observable<any[]> {
     return this.http.get<any[]>(
       `${this.baseUrl}/${endpoint}`,
@@ -74,6 +79,7 @@ export class ReportService {
     );
   }
 
+
   /**
    * Run report
    */
@@ -81,7 +87,7 @@ export class ReportService {
     let params = new HttpParams();
     Object.entries(values).forEach(([key, value]) => {
       if (value !== null && value !== undefined && value !== '') {
-        params = params.set(key, String(value));
+        params = params.set(`R_${key}`, String(value));
       }
     });
 
