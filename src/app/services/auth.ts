@@ -12,24 +12,16 @@ export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
 
-  private readonly baseUrl =
-    'https://train.aheadbanker.com/fineract-provider/api/v1';
+  private readonly baseUrl = 'https://demobox.aheadbanker.com/fineract-provider/api/v1';
 
   /**
-   * Headers required before authentication.
-   * The Authorization header is automatically added
-   * by the HTTP Interceptor after login.
+   *Headers for HTTP requests
    */
   private readonly headers = new HttpHeaders({
     'Content-Type': 'application/json',
     'Fineract-Platform-TenantId': 'default'
   });
 
-  /**
-   * Login
-   */
-
-  
   login(credentials: {username: string; password: string}): Observable<UserInterface> {
     return this.http.post<UserInterface>
     (
@@ -40,9 +32,6 @@ export class AuthService {
   }
 
 
-  /**
-   * Get available 2FA methods
-   */
   getTwoFactorMethods(): Observable<any> {
     return this.http.get(
       `${this.baseUrl}/twofactor`,
@@ -50,9 +39,6 @@ export class AuthService {
     );
   }
 
-  /**
-   * Request Email OTP
-   */
   requestOTP(): Observable<any> {
     return this.http.post(
       `${this.baseUrl}/twofactor?deliveryMethod=email&extendedToken=false`,
@@ -66,9 +52,6 @@ export class AuthService {
     );
   }
 
-  /**
-   * Verify OTP
-   */
   verifyOTP(otp: string): Observable<any> {
 
     return this.http.post(
@@ -81,9 +64,6 @@ export class AuthService {
 
   }
 
-  /**
-   * Resend OTP
-   */
   resendOTP(): Observable<any> {
     return this.requestOTP();
   }
@@ -102,9 +82,6 @@ export class AuthService {
     localStorage.setItem('username', response.username);}
 }
 
-  /**
-   * Logout
-   */
   logout(): void {
 
     localStorage.removeItem('authKey');
@@ -116,6 +93,18 @@ export class AuthService {
 
     this.router.navigate(['/']);
 
+  }
+
+   forgetPassword(username: string) {
+    return this.http.post(
+      `${this.baseUrl}/password/forgot-password`,
+      {
+        username
+      },
+      {
+        headers: this.headers
+      }
+    );
   }
 
   /**
@@ -145,5 +134,4 @@ export class AuthService {
   isLoggedIn(): boolean {
     return !!this.getToken();
   }
-
 }

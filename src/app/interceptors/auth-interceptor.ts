@@ -9,16 +9,23 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const authKey = localStorage.getItem('authKey');
   const tfaToken = localStorage.getItem('tfaToken');
 
+  const isForgotPasswordRequest =
+    req.url.includes('/password/forgot-password');
+
   const headers: Record<string, string> = {
     'Fineract-Platform-TenantId': 'default'
   };
 
-  if (authKey) {
-    headers['Authorization'] = `Basic ${authKey}`;
-  }
+  // Only add authentication headers to authenticated requests
+  if (!isForgotPasswordRequest) {
 
-  if (tfaToken) {
-    headers['Fineract-Platform-TFA-Token'] = tfaToken;
+    if (authKey) {
+      headers['Authorization'] = `Basic ${authKey}`;
+    }
+
+    if (tfaToken) {
+      headers['Fineract-Platform-TFA-Token'] = tfaToken;
+    }
   }
 
   const authReq = req.clone({

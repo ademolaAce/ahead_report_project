@@ -1,174 +1,450 @@
-<div class="min-h-screen bg-slate-50 p-6">
-  <div class="mb-8">
-    <h1 class="text-3xl font-bold text-slate-900">Run Report</h1>
+
+<div class="min-h-screen bg-slate-50 p-4 sm:p-6">
+  <header class="mb-8">
+    <h1 class="text-2xl font-bold text-slate-900 sm:text-3xl">
+      Run Report
+    </h1>
 
     <p class="mt-2 text-slate-600">
-      Generate, view and export reports based on selected parameters.
+      Generate, preview and export reports using your selected parameters.
     </p>
+  </header>
+
+  <div
+    *ngIf="loading"
+    class="mb-6 flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-600"
+    role="status"
+    aria-live="polite"
+  >
+    <mat-icon class="animate-spin">sync</mat-icon>
+    <span>Loading report configuration...</span>
   </div>
 
-  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-    <div class="lg:col-span-1">
-      <div class="bg-white rounded-2xl shadow-sm border p-6">
-        <h2 class="text-xl font-bold mb-2">
-          {{ name }}
-        </h2>
+  <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
 
-        <p class="text-sm text-slate-500 mb-6">Report Parameters</p>
+    <!-- Report Parameters -->
+    <section class="min-w-0 lg:col-span-1">
+      <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
 
-        <form [formGroup]="form" (ngSubmit)="runReport()" class="space-y-5">
-          <div *ngFor="let parameter of parameters">
-            <ng-container *ngIf="parameterMap[parameter.parameterName] as config">
-              <label class="block text-sm font-medium text-slate-700 mb-2">
-                {{ config.label }}
-              </label>
+        <div class="mb-6">
+          <h2 class="text-xl font-bold text-slate-900">
+            {{ name || 'Report Parameters' }}
+          </h2>
 
-              <input *ngIf="config.type === 'text'" [formControlName]="config.controlName" type="text"
-                class="w-full h-11 px-4 border border-slate-300 rounded-xl focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none transition" />
+          <p class="mt-2 text-sm text-slate-500">
+            Enter the required parameters to generate your report.
+          </p>
+        </div>
 
-              <!-- Number Input -->
-              <input *ngIf="config.type === 'number'" [formControlName]="config.controlName" type="number"
-                class="w-full h-11 px-4 border border-slate-300 rounded-xl focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none transition" />
+        <form
+          [formGroup]="form"
+          (ngSubmit)="runReport()"
+          class="space-y-5"
+          novalidate
+        >
 
-              <!-- Date Input -->
-              <input *ngIf="config.type === 'date'" [formControlName]="config.controlName" type="date"
-                class="w-full h-11 px-4 border border-slate-300 rounded-xl focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none transition" />
+          <!-- Dynamic Parameters -->
+          <ng-container *ngFor="let parameter of parameters">
 
-              <!-- Select -->
-              <select *ngIf="config.type === 'select'" [formControlName]="config.controlName"
-                class="w-full h-11 px-4 border border-slate-300 rounded-xl focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none transition">
-                <option value="">Select {{ config.label }}</option>
+            <ng-container
+              *ngIf="parameterMap[parameter.parameterName] as config"
+            >
 
-                <option *ngFor="let item of dropdownData[config.controlName]"
-                  [value]="item.id ?? item.code ?? item.glCode">
-                  {{
-                  item.name ??
-                  item.displayName ??
-                  item.code_value ??
-                  item.displayLabel ??
-                  item.glName ??
-                  item.glCode
-                  }}
-                </option>
-              </select>
+              <div>
+                <!-- Parameter Label -->
+                <label
+                  class="mb-2 block text-sm font-medium text-slate-700"
+                  [for]="getParameterId(parameter.parameterName)"
+                >
+                  {{ config.label }}
 
-              <!-- Validation -->
-              <p *ngIf="
-                  form.get(config.controlName)?.touched && form.get(config.controlName)?.invalid
-                " class="mt-1 text-sm text-red-500">
-                {{ config.label }} is required.
-              </p>
+                  <span
+                    *ngIf="config.required === true"
+                    class="text-red-500"
+                    aria-hidden="true"
+                  >
+                    *
+                  </span>
+                </label>
+
+                <!-- Text Input -->
+                <input
+                  *ngIf="config.type === 'text'"
+                  [id]="getParameterId(parameter.parameterName)"
+                  [formControlName]="parameter.parameterName"
+                  type="text"
+                  [required]="config.required === true"
+                  class="h-11 w-full rounded-xl border border-slate-300 bg-white px-4 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-amber-500 focus:ring-2 focus:ring-amber-100"
+                />
+
+                <!-- Number Input -->
+                <input
+                  *ngIf="config.type === 'number'"
+                  [id]="getParameterId(parameter.parameterName)"
+                  [formControlName]="parameter.parameterName"
+                  type="number"
+                  [required]="config.required === true"
+                  class="h-11 w-full rounded-xl border border-slate-300 bg-white px-4 text-sm text-slate-800 outline-none transition focus:border-amber-500 focus:ring-2 focus:ring-amber-100"
+                />
+
+                <!-- Date Input -->
+                <input
+                  *ngIf="config.type === 'date'"
+                  [id]="getParameterId(parameter.parameterName)"
+                  [formControlName]="parameter.parameterName"
+                  type="date"
+                  [required]="config.required === true"
+                  class="h-11 w-full rounded-xl border border-slate-300 bg-white px-4 text-sm text-slate-800 outline-none transition focus:border-amber-500 focus:ring-2 focus:ring-amber-100"
+                />
+
+                <!-- Select Input -->
+                <select
+                  *ngIf="config.type === 'select'"
+                  [id]="getParameterId(parameter.parameterName)"
+                  [formControlName]="parameter.parameterName"
+                  [required]="config.required === true"
+                  class="h-11 w-full rounded-xl border border-slate-300 bg-white px-4 text-sm text-slate-800 outline-none transition focus:border-amber-500 focus:ring-2 focus:ring-amber-100"
+                >
+
+                  <option [ngValue]="''">
+                    Select {{ config.label }}
+                  </option>
+
+                  <option
+                    *ngFor="let item of (dropdownData[parameter.parameterName] || [])"
+                    [ngValue]="getOptionValue(item, config)"
+                  >
+                    {{ getOptionLabel(item) }}
+                  </option>
+
+                </select>
+
+                <!-- Required Validation -->
+                <p
+                  *ngIf="
+                    form.get(parameter.parameterName)?.touched &&
+                    form.get(parameter.parameterName)?.hasError('required')
+                  "
+                  class="mt-1.5 text-sm text-red-600"
+                  role="alert"
+                >
+                  {{ config.label }} is required.
+                </p>
+
+                <!-- Number Validation -->
+                <p
+                  *ngIf="
+                    form.get(parameter.parameterName)?.touched &&
+                    (
+                      form.get(parameter.parameterName)?.hasError('min') ||
+                      form.get(parameter.parameterName)?.hasError('max') ||
+                      form.get(parameter.parameterName)?.hasError('pattern')
+                    )
+                  "
+                  class="mt-1.5 text-sm text-red-600"
+                  role="alert"
+                >
+                  Enter a valid value.
+                </p>
+
+              </div>
+
             </ng-container>
+
+          </ng-container>
+
+          <!-- No Parameters -->
+          <div
+            *ngIf="!loading && parameters.length === 0"
+            class="rounded-xl border border-dashed border-slate-300 p-4 text-sm text-slate-500"
+          >
+            No parameters are configured for this report.
           </div>
 
-          <div class="flex justify-end gap-3 pt-4">
-            <app-button variant="secondary" (clicked)="resetForm()">
+          <!-- Form Actions -->
+          <div class="flex flex-wrap justify-end gap-3 border-t border-slate-200 pt-5">
+
+            <app-button
+              type="button"
+              variant="secondary"
+              [disabled]="running"
+              (clicked)="resetForm()"
+            >
               <mat-icon>restart_alt</mat-icon>
               <span>Reset</span>
             </app-button>
 
-            <app-button type="submit" variant="primary">
-              <mat-icon>play_arrow</mat-icon>
-              <span>Run Report</span>
+            <app-button
+              type="submit"
+              variant="primary"
+              [disabled]="running || loading"
+            >
+              <mat-icon>
+                {{ running ? 'hourglass_top' : 'play_arrow' }}
+              </mat-icon>
+
+              <span>
+                {{ running ? 'Generating...' : 'Run Report' }}
+              </span>
             </app-button>
+
           </div>
+
+          <!-- Running Indicator -->
+          <div
+            *ngIf="running"
+            class="flex items-center gap-2 rounded-lg bg-amber-50 p-3 text-sm text-amber-800"
+            role="status"
+            aria-live="polite"
+          >
+            <mat-icon class="animate-spin">sync</mat-icon>
+            <span>Generating your report. Please wait...</span>
+          </div>
+
         </form>
       </div>
-    </div>
+    </section>
 
-    <!-- OUTPUT -->
+    <!-- Report Output -->
+    <section class="min-w-0 lg:col-span-2">
+      <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
 
-    <div class="lg:col-span-2">
-      <div class="bg-white rounded-2xl shadow-sm border p-6">
-        <div class="flex justify-between items-center mb-6">
-          <h2 class="text-xl font-bold">Report Output</h2>
+        <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-bold text-slate-900">
+              Report Output
+            </h2>
 
+            <p class="mt-1 text-sm text-slate-500">
+              Your generated report will appear here.
+            </p>
+          </div>
+
+          <!-- Report Status -->
           <span
             *ngIf="selectedStatus"
-            class="px-3 py-1 rounded-full"
+            class="inline-flex items-center gap-2 rounded-full px-3 py-1 text-sm font-medium"
             [ngClass]="{
-              'bg-green-100 text-green-700': selectedStatus === 'Report Generated',
-              'bg-red-100 text-red-700': selectedStatus === 'Failed',
+              'bg-green-100 text-green-700':
+                selectedStatus === 'Report Generated',
+              'bg-red-100 text-red-700':
+                selectedStatus === 'Failed'
             }"
+            role="status"
           >
+            <span
+              class="h-2 w-2 rounded-full"
+              [ngClass]="{
+                'bg-green-500': selectedStatus === 'Report Generated',
+                'bg-red-500': selectedStatus === 'Failed'
+              }"
+            ></span>
+
             {{ selectedStatus }}
           </span>
         </div>
 
-        <div *ngIf="hideModal" class="h-80 border-2 border-dashed rounded-xl flex items-center justify-center">
-          <div class="text-center">
-            <mat-icon class="text-6xl text-slate-300"> description </mat-icon>
+        <!-- Error Message -->
+        <div
+          *ngIf="errorMessage"
+          class="mb-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+          role="alert"
+        >
+          <div class="flex items-start gap-3">
+            <mat-icon class="shrink-0">error_outline</mat-icon>
 
-            <h3 class="text-lg font-semibold mt-4">No Report Generated</h3>
+            <div class="min-w-0">
+              <h3 class="font-semibold">
+                Unable to generate report
+              </h3>
 
-            <p class="text-slate-500 mt-2">Run the report to preview the output.</p>
+              <p class="mt-1 wrap-break-word">
+                {{ errorMessage }}
+              </p>
+            </div>
           </div>
         </div>
 
-        <div *ngIf="!hideModal && reportResult">
-
-  <div class="overflow-x-auto rounded-lg border">
-
-    <table class="min-w-full divide-y divide-gray-200">
-
-      <thead class="bg-slate-100">
-        <tr>
-          <th
-            *ngFor="let column of reportResult.columnHeaders"
-            class="px-4 py-3 text-left text-sm font-semibold text-gray-700"
-          >
-            {{ column.columnName }}
-          </th>
-        </tr>
-      </thead>
-
-      <tbody class="divide-y divide-gray-100">
-
-        <tr *ngFor="let record of pagedRows">
-
-          <td
-            *ngFor="let value of record.row"
-            class="px-4 py-3 text-sm text-gray-700"
-          >
-            {{ value }}
-          </td>
-
-        </tr>
-
-      </tbody>
-    </table>
-  </div>
-  <mat-paginator
-      [length]="reportResult?.data?.length || 0"
-      [pageIndex]="pageIndex"
-      [pageSize]="pageSize"
-      [pageSizeOptions]="[5,10,25,50,100]"
-      (page)="onPageChange($event)"
-      showFirstLastButtons>
-  </mat-paginator>
-
-</div>
-
-        <div class="flex justify-end gap-3 mt-8">
-          <app-button variant="secondary">
-            <mat-icon>visibility</mat-icon>
-
-            View
-          </app-button>
-
-          <app-button variant="primary" (clicked)="downloadCSV()">
-            <mat-icon>download</mat-icon>
-
-            Download
-          </app-button>
-
-          <app-button variant="danger" (clicked)="openEmailDialog()">
-            <mat-icon>email</mat-icon>
-
-            Email
-          </app-button>
+        <!-- Informational Status -->
+        <div
+          *ngIf="statusMessage && !errorMessage"
+          class="mb-5 rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-800"
+          role="status"
+        >
+          {{ statusMessage }}
         </div>
+
+        <!-- Initial Empty State -->
+        <div
+          *ngIf="hideModal && !loading && !running && !errorMessage"
+          class="flex min-h-72 items-center justify-center rounded-xl border-2 border-dashed border-slate-200 p-6"
+        >
+          <div class="max-w-sm text-center">
+            <mat-icon class="h-14! w-14! text-5xl! text-slate-300">
+              description
+            </mat-icon>
+
+            <h3 class="mt-4 text-lg font-semibold text-slate-800">
+              No Report Generated
+            </h3>
+
+            <p class="mt-2 text-sm leading-6 text-slate-500">
+              Select your parameters and click Run Report to view the results.
+            </p>
+          </div>
+        </div>
+
+        <!-- Standard Tabular Report -->
+        <ng-container *ngIf="!hideModal && tableReport">
+
+          <!-- Empty Results -->
+          <div
+            *ngIf="tableReport.data.length === 0"
+            class="rounded-xl border border-slate-200 p-8 text-center"
+          >
+            <mat-icon class="h-12 w-12 text-4xl text-slate-300">
+              search_off
+            </mat-icon>
+
+            <h3 class="mt-3 font-semibold text-slate-800">
+              No Results Found
+            </h3>
+
+            <p class="mt-1 text-sm text-slate-500">
+              The report ran successfully but returned no records.
+            </p>
+          </div>
+
+          <!-- Results Table -->
+          <ng-container *ngIf="tableReport.data.length > 0">
+
+            <div class="overflow-x-auto rounded-xl border border-slate-200">
+              <table class="min-w-full divide-y divide-slate-200">
+
+                <thead class="bg-slate-100">
+                  <tr>
+                    <th
+                      *ngFor="let column of tableReport.columnHeaders"
+                      scope="col"
+                      class="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-600"
+                    >
+                      {{ column.columnName }}
+                    </th>
+                  </tr>
+                </thead>
+
+                <tbody class="divide-y divide-slate-100 bg-white">
+                  <tr
+                    *ngFor="let record of pagedRows"
+                    class="transition-colors hover:bg-slate-50"
+                  >
+                    <td
+                      *ngFor="let value of record.row"
+                      class="whitespace-nowrap px-4 py-3 text-sm text-slate-700"
+                    >
+                      {{ value ?? '—' }}
+                    </td>
+                  </tr>
+                </tbody>
+
+              </table>
+            </div>
+
+            <mat-paginator
+              [length]="tableReport.data.length"
+              [pageIndex]="pageIndex"
+              [pageSize]="pageSize"
+              [pageSizeOptions]="[5, 10, 25, 50, 100]"
+              (page)="onPageChange($event)"
+              showFirstLastButtons
+              aria-label="Report results pagination"
+            ></mat-paginator>
+
+          </ng-container>
+
+        </ng-container>
+
+        <!-- Pentaho HTML Report -->
+        <div
+          *ngIf="!hideModal && reportHtml"
+          class="overflow-hidden rounded-xl border border-slate-200 bg-white"
+        >
+          <iframe
+            [srcdoc]="reportHtml"
+            title="Pentaho report preview"
+            sandbox=""
+            class="block h-150 w-full bg-white"
+          ></iframe>
+        </div>
+
+        <!-- Other Non-Tabular Responses -->
+        <div
+          *ngIf="
+            !hideModal &&
+            reportResult &&
+            !isTableResult(reportResult) &&
+            !reportHtml
+          "
+          class="rounded-xl border border-amber-200 bg-amber-50 p-5"
+        >
+          <div class="flex items-start gap-3">
+            <mat-icon class="shrink-0 text-amber-700">
+              info_outline
+            </mat-icon>
+
+            <div class="min-w-0">
+              <h3 class="font-semibold text-slate-800">
+                Report Response Received
+              </h3>
+
+              <p class="mt-1 text-sm leading-6 text-slate-600">
+                The report returned data that cannot be displayed in the standard
+                table or HTML preview. Check the response format and report
+                service configuration.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Output Actions -->
+        <div
+          *ngIf="!hideModal && (tableReport || reportHtml || reportResult)"
+          class="mt-6 flex flex-wrap justify-end gap-3 border-t border-slate-200 pt-5"
+        >
+
+          <app-button
+            *ngIf="tableReport"
+            type="button"
+            variant="primary"
+            (clicked)="downloadCSV()"
+          >
+            <mat-icon>download</mat-icon>
+            <span>Download CSV</span>
+          </app-button>
+
+          <app-button
+            *ngIf="reportHtml"
+            type="button"
+            variant="secondary"
+            (clicked)="downloadHtmlReport(reportHtml)"
+          >
+            <mat-icon>download</mat-icon>
+            <span>Download HTML</span>
+          </app-button>
+
+          <app-button
+            type="button"
+            variant="secondary"
+            (clicked)="openEmailDialog()"
+          >
+            <mat-icon>email</mat-icon>
+            <span>Email Report</span>
+          </app-button>
+
+        </div>
+
       </div>
-    </div>
+    </section>
+
   </div>
 </div>

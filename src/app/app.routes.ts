@@ -9,6 +9,9 @@ export const routes: Routes = [
   { 
     path: 'verify', pathMatch: 'full', loadComponent: () => import('./pages/verify-otp/verify-otp').then(m => m.VerifyOtp)
   },
+  { 
+    path: 'forget', pathMatch: 'full', loadComponent: () => import('./pages/forget-password/forget-password').then(m => m.ForgotPasswordComponent)
+  },
 
   {
     path: '',

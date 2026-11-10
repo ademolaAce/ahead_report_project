@@ -42,7 +42,7 @@ export class LoginForm {
 
     this.authService.login(credentials).subscribe({
       next: (response: UserInterface) => {
-        // console.log('Login Response:', response);
+        console.log('Login Response:', response);
         this.loading = false;
         this.authService.saveSession(response); // Save Authentication
         sessionStorage.setItem('username', response.username); //Save user for OTP page

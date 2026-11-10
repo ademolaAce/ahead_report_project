@@ -1,5 +1,5 @@
-import { Component, NgModule } from '@angular/core';
-import { MatDialogRef } from '@angular/material/dialog';
+import { Component, inject, NgModule } from '@angular/core';
+import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { MaterialModule } from '../../material/material-module';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CommonModule } from '@angular/common';
@@ -12,6 +12,9 @@ import { CommonModule } from '@angular/common';
 })
 
 export class EmailReport {
+
+  data = inject<{ reportName: string; reportResult: string[] }>(MAT_DIALOG_DATA);
+
   constructor(private dialogRef: MatDialogRef<EmailReport>) {}
 
   disabled = true;
@@ -19,7 +22,8 @@ export class EmailReport {
   email = new FormControl('', [Validators.required, Validators.email]);
 
   sendReport() {
-    console.log('Sending report for:', this.email.value);
+    console.log('Sending report for:', this.data.reportResult);
+    this.dialogRef.close();
   }
 
   cancel() {
