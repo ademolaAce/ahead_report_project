@@ -18,7 +18,7 @@
           Total Reports
         </p>
         <h2 class="mt-2 text-4xl font-bold text-gray-900">
-          {{ getReportCount() }}
+          {{ loading ? '...' : getReportCount }}
         </h2>
         <p class="mt-1 text-sm text-gray-400">
           Available reports
@@ -38,7 +38,7 @@
           Table Reports
         </p>
         <h2 class="mt-2 text-4xl font-bold text-gray-900">
-          {{ tableReportsCount }}
+          {{ loading ? '...' : reportCounts.table}}
         </h2>
         <p class="mt-1 text-sm text-gray-400">
           Table-based reports
@@ -58,7 +58,7 @@
           Pentaho Reports
         </p>
         <h2 class="mt-2 text-4xl font-bold text-gray-900">
-          {{ pentahoReportsCount }}
+          {{ loading ? '...' : reportCounts.pentaho }}
         </h2>
         <p class="mt-1 text-sm text-gray-400">
           Pentaho-based reports
@@ -78,7 +78,7 @@
           SMS Reports
         </p>
         <h2 class="mt-2 text-4xl font-bold text-gray-900">
-          {{ smsReportsCount }}
+          {{ loading ? '...' : reportCounts.sms }}
         </h2>
         <p class="mt-1 text-sm text-gray-400">
           SMS-based reports
@@ -90,6 +90,26 @@
       </div>
     </div>
   </div>
+
+  <!-- <div class="flex-1 bg-white rounded-2xl border border-gray-200 shadow-sm p-6 hover:shadow-lg transition-all duration-300">
+    <div class="flex items-center justify-between">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-wider text-gray-500">
+          Other Reports
+        </p>
+        <h2 class="mt-2 text-4xl font-bold text-gray-900">
+          {{ reportCounts.others }}
+        </h2>
+        <p class="mt-1 text-sm text-gray-400">
+          Other-based reports
+        </p>
+      </div>
+
+      <div class="flex h-16 w-16 items-center justify-center rounded-2xl bg-purple-100">
+        <mat-icon class="text-purple-600 w-12 h-12">description</mat-icon>
+      </div>
+    </div>
+  </div> -->
 
 </div>
 

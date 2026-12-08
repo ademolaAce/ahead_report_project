@@ -1,11 +1,17 @@
+
 import { CommonModule } from '@angular/common';
 import { Component, inject } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  FormControl,
+  FormGroup,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 import { Router } from '@angular/router';
+import { MatSnackBar } from '@angular/material/snack-bar';
 
 import { AuthService } from '../../services/auth';
-import { UserInterface } from '../../interface/user-interface';
-import { MatSnackBar } from '@angular/material/snack-bar';
+import { AuthInterface } from '../../interface/auth-interface';
 
 @Component({
   selector: 'app-login-form',
@@ -16,18 +22,27 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 export class LoginForm {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
-  private snackBar = inject(MatSnackBar);
+  private readonly snackBar = inject(MatSnackBar);
 
   loading = false;
   hidden = false;
 
   loginForm = new FormGroup({
-    username: new FormControl('', Validators.required),
-    password: new FormControl('', [Validators.required, Validators.minLength(6)]),
+    username: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required],
+    }),
+    password: new FormControl('', {
+      nonNullable: true,
+      validators: [
+        Validators.required,
+        Validators.minLength(6),
+      ],
+    }),
   });
 
   onSubmit(): void {
-    if (this.loginForm.invalid) {
+    if (this.loginForm.invalid || this.loading) {
       this.loginForm.markAllAsTouched();
       return;
     }
@@ -35,52 +50,37 @@ export class LoginForm {
     this.loading = true;
     this.hidden = false;
 
-    const credentials = this.loginForm.getRawValue() as {
-      username: string;
-      password: string;
-    };
+    const { username, password } = this.loginForm.getRawValue();
 
-    this.authService.login(credentials).subscribe({
-      next: (response: UserInterface) => {
-        console.log('Login Response:', response);
+    this.authService.login({ username, password }).subscribe({
+      next: (response: AuthInterface) => {
         this.loading = false;
-        this.authService.saveSession(response); // Save Authentication
-        sessionStorage.setItem('username', response.username); //Save user for OTP page
 
-        //  * Two Factor Authentication
-        if (response.isTwoFactorAuthenticationRequired) {
-          this.authService.requestOTP().subscribe({
-            next: (otpResponse) => {
-              this.snackBar.open(`Code sent to ${otpResponse.deliveryMethod.target}`, 'Close', {
-                duration: 5000,
-                horizontalPosition: 'center',
-                verticalPosition: 'top',
-                panelClass: ['success-snackbar'],
-              });
+        console.log('Authentication successful:', response);
 
-              this.router.navigate(['/verify']);
-            },
-            error: (err) => {
-              this.snackBar.open('Unable to send verification code.', 'Close', {
-                duration: 5000,
-                horizontalPosition: 'center',
-                verticalPosition: 'top',
-                panelClass: ['error-snackbar'],
-              });
-            },
-          });
+        if (response.data.isTwoFactorAuthenticationRequired) {
+          this.router.navigate(['/verify']);
           return;
         }
+        
+        this.authService.saveSession(response.data);
+        // Navigate only after successful authentication
         this.router.navigate(['/dashboard']);
       },
 
-      error: (err) => {
+      error: (error: unknown) => {
         this.loading = false;
-        this.snackBar.open('Invalid login credentials', 'Close', {
-          duration: 5000,
-          horizontalPosition: 'center',
-          verticalPosition: 'top',
-          panelClass: ['error-snackbar'],
+        this.hidden = true;
+
+        const message =
+          error instanceof Error
+            ? error.message
+            : 'Unable to complete login. Please try again.';
+
+        console.error('Authentication failed:', error);
+
+        this.snackBar.open(message, 'Close', {
+          duration: 4000,
         });
       },
     });

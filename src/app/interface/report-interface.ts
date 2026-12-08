@@ -1,3 +1,9 @@
+export interface ReportParameter {
+  id: number;
+  parameterId: number;
+  parameterName: string;
+}
+
 export interface ReportInterface {
   id: number;
   reportName: string;
@@ -7,10 +13,4 @@ export interface ReportInterface {
   coreReport: boolean;
   useReport: boolean;
   reportParameters: ReportParameter[];
-}
-
-export interface ReportParameter {
-  id: number;
-  parameterId: number;
-  parameterName: string;
 }

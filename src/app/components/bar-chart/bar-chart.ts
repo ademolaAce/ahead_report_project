@@ -2,7 +2,8 @@ import { Component, OnInit, ViewChild, inject } from '@angular/core';
 import { BaseChartDirective } from 'ng2-charts';
 import { ChartConfiguration, ChartType } from 'chart.js';
 import { ReportService } from '../../services/reports';
-import { ReportInterface } from '../../interface/report-interface';
+import {  ReportInterface } from '../../interface/report-interface';
+import { DashboardInterface } from '../../interface/dashboard-interface';
 import { MatSnackBar } from '@angular/material/snack-bar';
 
 @Component({
@@ -88,7 +89,7 @@ export class BarChart implements OnInit {
 
         this.smsTotal = data.filter(
           report => report.reportType === 'SMS'
-        ).length;
+        ).length; 
 
         // Update the existing chart data
         this.barChartData.datasets[0].data = [

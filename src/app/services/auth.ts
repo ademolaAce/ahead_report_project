@@ -1,137 +1,207 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import {
+  HttpClient,
+  HttpErrorResponse,
+  HttpHeaders,
+  HttpParams,
+} from '@angular/common/http';
 import { Router } from '@angular/router';
-import { UserInterface } from '../interface/user-interface';
+import { Observable, catchError, map, throwError } from 'rxjs';
+
+import { AuthInterface, UserData } from '../interface/auth-interface';
+import { environment } from '../../../environment/environment.development';
+
+export interface AuthenticationErrorResponse {
+  message?: string;
+  errors?: {
+    defaultUserMessage?: string;
+    developerMessage?: string;
+    detail?: string;
+  };
+  success?: boolean;
+}
+
+export interface SessionData {
+  session_id?: string;
+  username?: string;
+  userId?: string;
+  officeId?: string;
+  officeName?: string;
+}
+
+const STORAGE_KEYS = {
+  username: 'username',
+  sessionId: 'session_id',
+  userId: 'userId',
+} as const;
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class AuthService {
-
   private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
 
-  private readonly baseUrl = 'https://demobox.aheadbanker.com/fineract-provider/api/v1';
+  private readonly baseUrl = environment.apiGatewayUrl;
 
-  /**
-   *Headers for HTTP requests
-   */
   private readonly headers = new HttpHeaders({
     'Content-Type': 'application/json',
-    'Fineract-Platform-TenantId': 'default'
+    "Fineract-Platform-TenantId": 'default',
+    'X-API-key': environment.apiKey,
   });
 
-  login(credentials: {username: string; password: string}): Observable<UserInterface> {
-    return this.http.post<UserInterface>
-    (
-      `${this.baseUrl}/authentication`, 
-      credentials,
-      {headers: this.headers}
-    );
+  login({
+    username,
+    password,
+  }: {
+    username: string;
+    password: string;
+  }): Observable<AuthInterface> {
+    return this.http
+      .post<AuthInterface>(
+        `${this.baseUrl}/authentication`,
+        { username, password },
+        { headers: this.headers }
+      )
+      .pipe(
+        map((response) => {
+          if (!response.success) {
+            throw new Error(response.message || 'Login failed');
+          }
+
+          const authData = response.data;
+          if (!authData?.session_id || !authData?.userId) {
+            throw new Error('Invalid authentication response.');
+          }
+
+          return response;
+        }),
+        catchError((error: unknown) =>
+          throwError(() => this.handleError(error))
+        )
+      );
   }
 
-
-  getTwoFactorMethods(): Observable<any> {
-    return this.http.get(
-      `${this.baseUrl}/twofactor`,
-      {headers: this.headers}
-    );
+  forgetPassword(username: string): Observable<unknown> {
+    return this.http
+      .post(
+        `${this.baseUrl}/password/forgot-password`,
+        { username },
+        { headers: this.headers }
+      )
+      .pipe(
+        catchError((error: unknown) =>
+          throwError(() => this.handleError(error))
+        )
+      );
   }
 
-  requestOTP(): Observable<any> {
-    return this.http.post(
-      `${this.baseUrl}/twofactor?deliveryMethod=email&extendedToken=false`,
-      {
-        deliveryMethod: 'email',
-        extendedToken: false
-      },
-      {
-        headers: this.headers
-      }
-    );
+  getTwoFactorMethods(): Observable<unknown> {
+    return this.http
+      .get(`${this.baseUrl}/twofactor`, { headers: this.headers })
+      .pipe(
+        catchError((error: unknown) =>
+          throwError(() => this.handleError(error))
+        )
+      );
   }
 
-  verifyOTP(otp: string): Observable<any> {
+  requestOTP(): Observable<unknown> {
+    const params = new HttpParams()
+      .set('deliveryMethod', 'email')
+      .set('extendedToken', 'false');
 
-    return this.http.post(
-      `${this.baseUrl}/twofactor/validate?token=${otp}`,
-      {},
-      {
-        headers: this.headers
-      }
-    );
-
+    return this.http
+      .post(`${this.baseUrl}/twofactor`, null, {
+        headers: this.headers,
+        params,
+      })
+      .pipe(
+        catchError((error: unknown) =>
+          throwError(() => this.handleError(error))
+        )
+      );
   }
 
-  resendOTP(): Observable<any> {
+  verifyOTP(otp: string): Observable<unknown> {
+    const params = new HttpParams().set('token', otp);
+
+    return this.http
+      .post(`${this.baseUrl}/twofactor/validate`, null, {
+        headers: this.headers,
+        params,
+      })
+      .pipe(
+        catchError((error: unknown) =>
+          throwError(() => this.handleError(error))
+        )
+      );
+  }
+
+  resendOTP(): Observable<unknown> {
     return this.requestOTP();
   }
 
-  /**
-   * Save authenticated session
-   */
-  saveSession(response: any): void {
-  if (response.base64EncodedAuthenticationKey) {
-    localStorage.setItem('authKey', response.base64EncodedAuthenticationKey);}
+  saveSession(AuthData: UserData): void {
 
-  if (response.token) {
-    localStorage.setItem('tfaToken', response.token);}
+    if (AuthData.username) {
+      localStorage.setItem(STORAGE_KEYS.username, AuthData.username);
+    }
+    if (AuthData.session_id) {
+      sessionStorage.setItem(STORAGE_KEYS.sessionId, AuthData.session_id);
+    }
+    if (AuthData.userId !== undefined && AuthData.userId !== null) {
+      sessionStorage.setItem(STORAGE_KEYS.userId, String(AuthData.userId));
+    }
+  }
 
-  if (response.username) {
-    localStorage.setItem('username', response.username);}
-}
+    getSessionId(): string | null {
+    return sessionStorage.getItem(STORAGE_KEYS.sessionId);
+  } 
 
   logout(): void {
-
-    localStorage.removeItem('authKey');
-    localStorage.removeItem('tfaToken');
-    localStorage.removeItem('username');
-
-    sessionStorage.removeItem('username');
-    sessionStorage.removeItem('userId');
+    localStorage.removeItem(STORAGE_KEYS.username);
+    sessionStorage.removeItem(STORAGE_KEYS.sessionId);
+    sessionStorage.removeItem(STORAGE_KEYS.userId);
 
     this.router.navigate(['/']);
-
   }
 
-   forgetPassword(username: string) {
-    return this.http.post(
-      `${this.baseUrl}/password/forgot-password`,
-      {
-        username
-      },
-      {
-        headers: this.headers
-      }
-    );
-  }
-
-  /**
-   * Authentication Key
-   */
-  getToken(): string | null {
-    return localStorage.getItem('authKey');
-  }
-
-  /**
-   * Two Factor Token
-   */
-  getTfaToken(): string | null {
-    return localStorage.getItem('tfaToken');
-  }
-
-  /**
-   * Username
-   */
   getUserName(): string | null {
-    return localStorage.getItem('username');
+    return localStorage.getItem(STORAGE_KEYS.username);
   }
 
-  /**
-   * Logged In
-   */
   isLoggedIn(): boolean {
-    return !!this.getToken();
+    return !!this.getSessionId();
+  }
+
+
+  private handleError(error: unknown): Error {
+    if (error instanceof HttpErrorResponse) {
+      // status 0 = network failure or CORS block; there is no response body.
+      if (error.status === 0) {
+        return new Error(
+          'Unable to reach the server. Check your connection and try again.'
+        );
+      }
+
+      const body = error.error as AuthenticationErrorResponse | null;
+
+      const message =
+        body?.errors?.defaultUserMessage ||
+        body?.errors?.developerMessage ||
+        body?.errors?.detail ||
+        body?.message ||
+        error.message ||
+        'Unable to complete authentication request.';
+
+      return new Error(message);
+    }
+
+    if (error instanceof Error) {
+      return error;
+    }
+
+    return new Error('An unexpected error occurred.');
   }
 }

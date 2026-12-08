@@ -18,8 +18,7 @@ export const routes: Routes = [
     component: MainLayout,
     canActivate: [authGuard],
     children: [
-      {
-        path: 'dashboard', pathMatch: 'full', loadComponent: () => import('./pages/dashboard/dashboard').then(m => m.Dashboard) },
+      {path: 'dashboard', pathMatch: 'full', loadComponent: () => import('./pages/dashboard/dashboard').then(m => m.Dashboard) },
       { path: 'report/:id', pathMatch: 'full', loadComponent: () => import('./pages/report-page/report-page').then(m => m.ReportPage) },
       { path: 'audit', pathMatch: 'full', loadComponent: () => import('./pages/logs/logs').then(m => m.Logs) },
       { path: 'department', pathMatch: 'full', loadComponent: () => import('./pages/department/department').then(m => m.Department) },

@@ -1,35 +1,31 @@
+
 import { HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { finalize } from 'rxjs';
+
 import { LoadingService } from '../services/loading';
+import { environment } from '../../../environment/environment.development';
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const loadingService = inject(LoadingService);
 
-  const authKey = localStorage.getItem('authKey');
-  const tfaToken = localStorage.getItem('tfaToken');
+  const sessionId = sessionStorage.getItem('session_id');
 
-  const isForgotPasswordRequest =
-    req.url.includes('/password/forgot-password');
+  const isLoginRequest = req.url.includes('/authentication');
+  const isForgotPasswordRequest = req.url.includes('/password/forgot-password');
 
   const headers: Record<string, string> = {
-    'Fineract-Platform-TenantId': 'default'
+    'Fineract-Platform-TenantId': 'default',
+    'X-API-Key': environment.apiKey,
+    'Content-Type': 'application/json',
   };
 
-  // Only add authentication headers to authenticated requests
-  if (!isForgotPasswordRequest) {
-
-    if (authKey) {
-      headers['Authorization'] = `Basic ${authKey}`;
-    }
-
-    if (tfaToken) {
-      headers['Fineract-Platform-TFA-Token'] = tfaToken;
-    }
+  if (!isLoginRequest && !isForgotPasswordRequest && sessionId) {
+    headers['X-Session-ID'] = sessionId;
   }
 
   const authReq = req.clone({
-    setHeaders: headers
+    setHeaders: headers,
   });
 
   loadingService.show();

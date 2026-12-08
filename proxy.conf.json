@@ -1,0 +1,7 @@
+{
+  "/api": {
+    "target": "https://demoapi.aheadbanker.com",
+    "secure": true,
+    "changeOrigin": true
+  }
+}
